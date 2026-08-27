@@ -1,0 +1,578 @@
+"use client";
+
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { CheckCircle2, Lightbulb, ShieldAlert } from "lucide-react";
+
+import CircularScore from "@/components/ui/CircularScore";
+
+import ExecutiveSummary from "@/components/results/ExecutiveSummary";
+import ScoreCard from "@/components/results/ScoreCard";
+import ProgressBar from "@/components/results/ProgressBar";
+import MarketGrowthChart from "@/components/results/MarketGrowthChart";
+import CompetitorChart from "@/components/results/CompetitorChart";
+import AIInsights from "@/components/results/AIInsights";
+import InsightCards from "@/components/results/InsightCards";
+import SWOTGrid from "@/components/results/SWOTGrid";
+import MarketAnalysis from "@/components/results/MarketAnalysis";
+
+type AnalysisResult = {
+  startup: string;
+  idea: string;
+  industry: string;
+  audience: string;
+  businessModel: string;
+
+  score: number;
+  summary: string;
+
+  marketDemand: string;
+  competition: string;
+  scalability: string;
+  investmentPotential: string;
+
+  market: {
+    size: string;
+    growthRate: string;
+    targetUsers: string;
+    revenuePotential: string;
+    opportunityScore: number;
+  };
+
+  strengths: string[];
+  weaknesses: string[];
+  opportunities: string[];
+  threats: string[];
+
+  recommendations: string[];
+
+  competitors: {
+    name: string;
+    threat: string;
+    description: string;
+  }[];
+
+  verdict: {
+    decision: string;
+    message: string;
+  };
+};
+
+function ResultsContent() {
+  const searchParams = useSearchParams();
+
+  const [analysis, setAnalysis] = useState<AnalysisResult | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const startupFromUrl =
+    searchParams.get("startup") || "My Startup";
+
+  const ideaFromUrl =
+    searchParams.get("idea") ||
+    "No startup description provided.";
+
+  useEffect(() => {
+    try {
+      const storedResult = sessionStorage.getItem(
+        "launchlens-analysis"
+      );
+
+      if (storedResult) {
+        const parsedResult = JSON.parse(storedResult);
+        setAnalysis(parsedResult);
+      }
+    } catch (error) {
+      console.error(
+        "Failed to load LaunchLens analysis:",
+        error
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#09090B] text-white">
+        <div className="text-center">
+          <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-violet-400/30 border-t-violet-400" />
+
+          <p className="mt-5 text-zinc-400">
+            Loading your startup analysis...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  /*
+   * Fallback values make the page safe even if someone visits
+   * /results directly without going through the Analyze flow.
+   */
+  const startup =
+    analysis?.startup || startupFromUrl;
+
+  const idea =
+    analysis?.idea || ideaFromUrl;
+
+  const score =
+    analysis?.score ?? 92;
+
+  const marketDemand =
+    analysis?.marketDemand || "High";
+
+  const competition =
+    analysis?.competition || "Medium";
+
+  const scalability =
+    analysis?.scalability || "Excellent";
+
+  const investmentPotential =
+    analysis?.investmentPotential || "Strong";
+
+  const summary =
+    analysis?.summary ||
+    "This startup shows promising potential with a strong market opportunity and scalable business model.";
+
+  const market =
+    analysis?.market || {
+      size: "$12.4B",
+      growthRate: "+18.7%",
+      targetUsers: "42M+",
+      revenuePotential: "$2.8B",
+      opportunityScore: 87,
+    };
+
+  const strengths =
+    analysis?.strengths || [
+      "Clear and relevant problem to solve",
+      "Strong target market potential",
+      "Scalable business model",
+    ];
+
+  const weaknesses =
+    analysis?.weaknesses || [
+      "Requires strong customer acquisition strategy",
+      "Competition may increase",
+    ];
+
+  const opportunities =
+    analysis?.opportunities || [
+      "Growing AI adoption",
+      "Global market expansion",
+      "Strategic partnerships",
+    ];
+
+  const threats =
+    analysis?.threats || [
+      "Established competitors",
+      "Rapid technology changes",
+      "Pricing pressure",
+    ];
+
+  const recommendations =
+    analysis?.recommendations || [
+      "Validate the idea with real customers.",
+      "Launch a focused MVP.",
+      "Build a strong differentiation strategy.",
+    ];
+
+  return (
+    <main className="min-h-screen bg-[#09090B] px-6 py-12 text-white">
+      <div className="mx-auto max-w-7xl">
+
+        {/* Header */}
+
+        <div className="text-center">
+          <p className="text-sm font-semibold uppercase tracking-widest text-violet-400">
+            LaunchLens AI
+          </p>
+
+          <h1 className="mt-3 text-5xl font-bold">
+            Startup Analysis Report
+          </h1>
+
+          <p className="mt-4 text-zinc-400">
+            AI-powered startup validation generated by LaunchLens
+          </p>
+
+          <div className="mt-6 inline-flex items-center rounded-full border border-white/10 bg-white/5 px-5 py-2 text-sm text-zinc-300">
+            Analyzing{" "}
+            <span className="ml-1 font-semibold text-white">
+              {startup}
+            </span>
+          </div>
+        </div>
+
+        {/* Score */}
+
+        <div className="mt-16 flex flex-col items-center">
+          <CircularScore score={score} />
+
+          <p className="mt-6 max-w-xl text-center text-zinc-400">
+            {summary}
+          </p>
+        </div>
+
+        {/* Insight Cards */}
+
+        <div className="mt-12">
+          <InsightCards />
+        </div>
+
+        {/* SWOT */}
+
+        <SWOTGrid />
+
+        {/* Market Analysis */}
+
+        <MarketAnalysis />
+
+        {/* Executive Summary */}
+
+        <div className="mt-16">
+          <ExecutiveSummary />
+        </div>
+
+        {/* Score Cards */}
+
+        <div className="mt-16 grid gap-6 md:grid-cols-4">
+
+          <ScoreCard
+            title="Market Demand"
+            value={marketDemand}
+            subtitle="Market opportunity"
+          />
+
+          <ScoreCard
+            title="Competition"
+            value={competition}
+            subtitle="Competitive pressure"
+          />
+
+          <ScoreCard
+            title="Scalability"
+            value={scalability}
+            subtitle="Growth potential"
+          />
+
+          <ScoreCard
+            title="Investment"
+            value={investmentPotential}
+            subtitle="Investment potential"
+          />
+
+        </div>
+
+        {/* Charts */}
+
+        <div className="mt-16 grid gap-6 lg:grid-cols-2">
+
+          <MarketGrowthChart />
+
+          <CompetitorChart />
+
+        </div>
+
+        {/* Startup Details */}
+
+        <div className="mt-16 rounded-3xl border border-white/10 bg-white/5 p-8 backdrop-blur-xl">
+
+          <h2 className="text-2xl font-bold">
+            Startup Details
+          </h2>
+
+          <div className="mt-8 grid gap-8 md:grid-cols-3">
+
+            <div>
+              <p className="text-sm text-zinc-500">
+                Startup Name
+              </p>
+
+              <p className="mt-2 text-xl font-semibold">
+                {startup}
+              </p>
+            </div>
+
+            <div>
+              <p className="text-sm text-zinc-500">
+                Industry
+              </p>
+
+              <p className="mt-2 text-xl font-semibold">
+                {analysis?.industry || "AI"}
+              </p>
+            </div>
+
+            <div>
+              <p className="text-sm text-zinc-500">
+                Business Model
+              </p>
+
+              <p className="mt-2 text-xl font-semibold">
+                {analysis?.businessModel || "SaaS"}
+              </p>
+            </div>
+
+          </div>
+
+          <div className="mt-8">
+            <p className="text-sm text-zinc-500">
+              Target Audience
+            </p>
+
+            <p className="mt-2 text-lg text-zinc-300">
+              {analysis?.audience || "Students"}
+            </p>
+          </div>
+
+          <div className="mt-8">
+            <p className="text-sm text-zinc-500">
+              Startup Description
+            </p>
+
+            <p className="mt-2 leading-8 text-zinc-300">
+              {idea}
+            </p>
+          </div>
+
+        </div>
+
+        {/* AI Analysis Breakdown */}
+
+        <div className="mt-16 rounded-3xl border border-white/10 bg-white/5 p-8 backdrop-blur-xl">
+
+          <h2 className="mb-8 text-2xl font-bold">
+            AI Analysis Breakdown
+          </h2>
+
+          <div className="space-y-8">
+
+            <ProgressBar
+              title="Market Potential"
+              value={88}
+            />
+
+            <ProgressBar
+              title="Innovation"
+              value={91}
+            />
+
+            <ProgressBar
+              title="Scalability"
+              value={85}
+            />
+
+            <ProgressBar
+              title="Revenue Potential"
+              value={84}
+            />
+
+          </div>
+
+        </div>
+
+        {/* Strengths */}
+
+        <div className="mt-16 rounded-3xl border border-white/10 bg-white/5 p-8 backdrop-blur-xl">
+
+          <div className="flex items-center gap-3">
+            <CheckCircle2
+              className="text-green-400"
+              size={28}
+            />
+
+            <h2 className="text-2xl font-bold">
+              Key Strengths
+            </h2>
+          </div>
+
+          <div className="mt-8 grid gap-4 md:grid-cols-2">
+
+            {strengths.map((item, index) => (
+              <div
+                key={`${item}-${index}`}
+                className="rounded-2xl border border-white/10 bg-white/5 p-5 text-zinc-300"
+              >
+                <span className="mr-3 text-green-400">
+                  ✓
+                </span>
+
+                {item}
+              </div>
+            ))}
+
+          </div>
+
+        </div>
+
+        {/* Weaknesses */}
+
+        <div className="mt-8 rounded-3xl border border-white/10 bg-white/5 p-8 backdrop-blur-xl">
+
+          <div className="flex items-center gap-3">
+            <ShieldAlert
+              className="text-red-400"
+              size={28}
+            />
+
+            <h2 className="text-2xl font-bold">
+              Key Risks
+            </h2>
+          </div>
+
+          <div className="mt-8 grid gap-4 md:grid-cols-2">
+
+            {weaknesses.map((item, index) => (
+              <div
+                key={`${item}-${index}`}
+                className="rounded-2xl border border-white/10 bg-white/5 p-5 text-zinc-300"
+              >
+                <span className="mr-3 text-red-400">
+                  !
+                </span>
+
+                {item}
+              </div>
+            ))}
+
+          </div>
+
+        </div>
+
+        {/* Opportunities */}
+
+        <div className="mt-8 rounded-3xl border border-white/10 bg-white/5 p-8 backdrop-blur-xl">
+
+          <div className="flex items-center gap-3">
+            <Lightbulb
+              className="text-violet-400"
+              size={28}
+            />
+
+            <h2 className="text-2xl font-bold">
+              Growth Opportunities
+            </h2>
+          </div>
+
+          <div className="mt-8 space-y-4">
+
+            {opportunities.map((item, index) => (
+              <div
+                key={`${item}-${index}`}
+                className="rounded-2xl border border-white/10 bg-white/5 p-5 text-zinc-300"
+              >
+                <span className="mr-3 text-violet-400">
+                  →
+                </span>
+
+                {item}
+              </div>
+            ))}
+
+          </div>
+
+        </div>
+
+        {/* Recommendations */}
+
+        <div className="mt-8 rounded-3xl border border-violet-500/20 bg-violet-500/5 p-8">
+
+          <h2 className="text-2xl font-bold">
+            LaunchLens Recommendations
+          </h2>
+
+          <p className="mt-3 text-zinc-400">
+            Actions we recommend before investing heavily in this idea.
+          </p>
+
+          <div className="mt-8 space-y-4">
+
+            {recommendations.map((item, index) => (
+              <div
+                key={`${item}-${index}`}
+                className="flex gap-4 rounded-2xl border border-white/10 bg-black/20 p-5"
+              >
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet-500/20 text-sm font-bold text-violet-400">
+                  {index + 1}
+                </div>
+
+                <p className="leading-7 text-zinc-300">
+                  {item}
+                </p>
+              </div>
+            ))}
+
+          </div>
+
+        </div>
+
+        {/* AI Insights */}
+
+        <div className="mt-16">
+          <AIInsights />
+        </div>
+
+        {/* Final Verdict */}
+
+        <div className="mt-16 rounded-3xl border border-green-500/20 bg-green-500/5 p-10 text-center">
+
+          <p className="text-sm font-semibold uppercase tracking-widest text-green-400">
+            LaunchLens Verdict
+          </p>
+
+          <h2 className="mt-4 text-4xl font-bold">
+            {analysis?.verdict?.decision || "Promising"}
+          </h2>
+
+          <p className="mx-auto mt-5 max-w-2xl leading-7 text-zinc-300">
+            {analysis?.verdict?.message ||
+              "The startup has strong potential, but successful execution and early customer validation will be critical."}
+          </p>
+
+        </div>
+
+        {/* Bottom Actions */}
+
+        <div className="mt-12 flex flex-col items-center justify-center gap-4 sm:flex-row">
+
+          <button
+            onClick={() => {
+              sessionStorage.removeItem(
+                "launchlens-analysis"
+              );
+
+              window.location.href = "/";
+            }}
+            className="rounded-2xl bg-violet-600 px-7 py-4 font-semibold text-white transition hover:bg-violet-500"
+          >
+            Analyze Another Startup
+          </button>
+
+          <button
+            onClick={() => window.print()}
+            className="rounded-2xl border border-white/10 bg-white/5 px-7 py-4 font-semibold text-white transition hover:bg-white/10"
+          >
+            Print Report
+          </button>
+
+        </div>
+
+      </div>
+    </main>
+  );
+}
+
+export default function ResultsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-[#09090B] text-white">
+          Loading...
+        </div>
+      }
+    >
+      <ResultsContent />
+    </Suspense>
+  );
+}

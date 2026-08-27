@@ -1,0 +1,13 @@
+type BadgeProps = {
+  children: React.ReactNode;
+};
+
+export default function Badge({
+  children,
+}: BadgeProps) {
+  return (
+    <div className="inline-flex items-center rounded-full border border-violet-400/20 bg-violet-500/10 px-4 py-2 text-sm font-medium text-violet-300 backdrop-blur-md">
+      {children}
+    </div>
+  );
+}
